@@ -1050,4 +1050,4 @@ The ID `00` (0) is not contained in the pattern `8042`. The pattern is invalid b
 # Acknowledgements
 {:numbered="false"}
 
-The authors thank Nick Harper, Ilari Liusvaara, and Emily Stark for many valuable discussions and insights which led to this document. Thanks also to Aaron Gable for providing feedback on ACME extensions.
+The authors thank Aaron Gable, Egor Gudzenko, Nick Harper, Ilari Liusvaara, Shivan Kaul Sahib, and Emily Stark for valuable discussions, reviewing the document, and providing feedback.
