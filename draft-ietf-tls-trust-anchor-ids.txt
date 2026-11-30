@@ -5,12 +5,12 @@
 Transport Layer Security                                         B. Beck
 Internet-Draft                                                   OpenSSL
 Intended status: Standards Track                             D. Benjamin
-Expires: 31 May 2027                                          Google LLC
+Expires: 3 June 2027                                          Google LLC
                                                               D. O'Brien
                                                                         
                                                               K. Nekritz
                                                                     Meta
-                                                        27 November 2026
+                                                        30 November 2026
 
 
                       TLS Trust Anchor Identifiers
@@ -56,7 +56,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 31 May 2027.
+   This Internet-Draft will expire on 3 June 2027.
 
 Copyright Notice
 
@@ -1535,6 +1535,11 @@ Table of Contents
    extension based on prior state may allow observers to correlate
    across connections.  Relying parties SHOULD NOT maintain such state
    across connections that are intended to be uncorrelated.
+
+   The serialization order of the requested trust anchor list can
+   introduce a correlation signal if it varies between clients but
+   persists across connections.  Relying parties SHOULD mitigate this by
+   serializing the IDs in a canonical order.
 
 10.2.  Authenticating Parties
 
