@@ -5,12 +5,12 @@
 Transport Layer Security                                         B. Beck
 Internet-Draft                                                   OpenSSL
 Intended status: Standards Track                             D. Benjamin
-Expires: 6 May 2027                                           Google LLC
+Expires: 5 June 2027                                          Google LLC
                                                               D. O'Brien
                                                                         
                                                               K. Nekritz
                                                                     Meta
-                                                         2 November 2026
+                                                         2 December 2026
 
 
                       TLS Trust Anchor Identifiers
@@ -56,7 +56,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 6 May 2027.
+   This Internet-Draft will expire on 5 June 2027.
 
 Copyright Notice
 
@@ -86,6 +86,7 @@ Table of Contents
      5.3.  Authenticating Party Configuration
        5.3.1.  Trust Anchor ID Patterns
      5.4.  Certificate Selection
+       5.4.1.  Ordering Candidates
      5.5.  Strict Certification Paths
      5.6.  Recovery
    6.  Trust Anchor Groups
@@ -93,11 +94,10 @@ Table of Contents
    7.  Certificate Properties
      7.1.  Trust Anchor ID Property
      7.2.  Trust Anchor Groups Property
-     7.3.  Trust Anchor Negotiation Property
-     7.4.  PEM Representation
-     7.5.  ACME Extension
-       7.5.1.  Example
-     7.6.  Representing Multiple Paths
+     7.3.  PEM Representation
+     7.4.  ACME Extension
+       7.4.1.  Example
+     7.5.  PEM Credential Lists
    8.  Implementation Considerations
    9.  Use Cases
      9.1.  Making Use of Newly-Trusted CAs
@@ -122,7 +122,7 @@ Table of Contents
      12.1.  TLS ExtensionType Updates
      12.2.  Media Type Updates
      12.3.  PKIX Registry Updates
-     12.4.  CertificatePropertyType Registry
+     12.4.  TLS CertificatePropertyType Registry
    13. References
      13.1.  Normative References
      13.2.  Informative References
@@ -379,7 +379,7 @@ Table of Contents
 
    The trust_anchors extension is defined using the structures below:
 
-   enum { trust_anchors(TBD), (2^16-1) } ExtensionType;
+   enum { trust_anchors(51764), (2^16-1) } ExtensionType;
 
    /* Syntax when sent in ClientHello or CertificateRequest: */
    TrustAnchorID RequestedTrustAnchorList<0..2^16-1>;
@@ -490,7 +490,7 @@ Table of Contents
       IDs of the groups, not their contents.
 
    Section 7 defines a format to represent these properties.
-   Section 7.5 defines how to obtain them from ACME [RFC8555].
+   Section 7.4 defines how to obtain them from ACME [RFC8555].
 
    The authenticating party intersects this information with the
    requested trust anchor IDs to determine if the relying party trusts
@@ -672,17 +672,48 @@ Table of Contents
       some fallback certificate, without considering trust_anchors or
       certificate_authorities.
 
-   Sending a fallback allows the authenticating party to retain support
-   for relying parties that do not implement any form of trust anchor
-   negotiation.  In this case, the authenticating party must find a
-   sufficiently ubiquitous trust anchor, if one exists.  However, only
-   those relying parties need to be considered in this ubiquity
-   determination.  Updated relying parties may continue to evolve
-   without restricting fallback certificate selection.  Section 7.3
-   describes a RECOMMENDED mechanism for determining fallbacks.
-
    When the authenticating party is a server, Section 5.6 describes an
    additional requirement for servers that implement this protocol.
+
+5.4.1.  Ordering Candidates
+
+   When multiple paths are suitable based on the above criteria, the
+   authenticating party can only send one path.  This section gives
+   guidance on disambiguating candidates in both negotiated and fallback
+   cases.
+
+   If the authenticating party has multiple candidate paths that each
+   match trust_anchors or certificate_authorities, as well as other
+   selection criteria, the relying party will likely accept any
+   candidate.  The authenticating party can then freely set a preference
+   order.  For example, it might:
+
+   *  Prefer paths with post-quantum keys over legacy ones
+
+   *  Prefer paths with faster private keys over slower ones
+
+   *  Prefer paths with smaller Certificate messages over larger ones
+
+   In contrast, an authenticating party sends fallback certificates to
+   support relying parties that do not implement any form of trust
+   anchor negotiation.  In this case, it cannot necessarily assume the
+   relying party will accept all otherwise matching paths.  The
+   authenticating party is instead limited to picking a path from some
+   sufficiently ubiquitous trust anchor to maximize connection success
+   with its supported relying parties.
+
+   As discussed in Section 1, finding ubiquitous trust anchors can be
+   challenging as PKIs evolve.  However, only legacy relying parties
+   need to be considered in this ubiquity determination.  Updated
+   relying parties may continue to evolve without restricting fallback
+   certificate selection.
+
+   To account for the different ordering criteria, authenticating
+   parties are RECOMMENDED to configure negotiated and fallback
+   certificates separately.  Due to the limited per-connection selection
+   criteria for fallback certificates, authenticating parties MAY select
+   fallback certificates configuration time by, for example, only
+   configuring a single fallback certificate per key type.
 
 5.5.  Strict Certification Paths
 
@@ -905,7 +936,7 @@ Table of Contents
    enum {
        trust_anchor_id(0),
        trust_anchor_groups(1),
-       trust_anchor_negotiation(2),
+       /* 2 is reserved by older versions of this protocol */
        (2^16-1)
    } CertificatePropertyType;
 
@@ -926,8 +957,6 @@ Table of Contents
    *  trust_anchor_id, defined in Section 7.1
 
    *  trust_anchor_groups, defined in Section 7.2
-
-   *  trust_anchor_negotiation, defined in Section 7.3
 
    Future documents MAY define other properties for use with other
    mechanisms.  Such a document MUST define the format of the data field
@@ -954,31 +983,7 @@ Table of Contents
 
    TrustAnchorIDPattern TrustAnchorIDPatternList<1..2^16-1>;
 
-7.3.  Trust Anchor Negotiation Property
-
-   The trust_anchor_negotiation property's data field MUST be empty.
-
-   When a candidate certification path has this property, the
-   authenticating party SHOULD NOT select it as a fallback when the
-   path's issuer cannot be matched against the relying party.  When a
-   candidate path lacks this property, the authenticating party MAY use
-   it as a fallback.  See also Section 5.4.
-
-   A path without the trust_anchor_negotiation property MAY still
-   participate in this protocol and include the trust_anchor_id and
-   trust_anchor_groups properties.  In particular, the authenticating
-   party MAY still choose to condition the path on trust anchor
-   negotiation if it is combining multiple sets of candidate paths, each
-   with their separate determinations about suitable fallbacks.
-   Section 7.5.1 gives an example scenario.  This could be implemented
-   either with separate local configuration or by modifying the
-   CertificatePropertyList structures when combining the sets.
-
-   Section 7.5 discusses how an ACME server might set this property, as
-   well as examples where the authenticating party might override this
-   recommendation.
-
-7.4.  PEM Representation
+7.3.  PEM Representation
 
    A certification path with its associated CertificatePropertyList may
    be represented in a PEM [RFC7468] structure in a file of type
@@ -997,7 +1002,15 @@ Table of Contents
 
    CertificatePropertyLists are encoded using the "CERTIFICATE
    PROPERTIES" label.  The encoded data is a serialized
-   CertificatePropertyList, defined in Section 7.
+   CertificatePropertyList, defined in Section 7.  This element is
+   required in this format, but the CertificatePropertyList MAY contain
+   no properties if the path has no associated properties.  In that
+   case, the corresponding PEM-encoded CertificatePropertyList is as
+   follows:
+
+   -----BEGIN CERTIFICATE PROPERTIES-----
+   AAA=
+   -----END CERTIFICATE PROPERTIES-----
 
    Certificates are encoded as in Section 5.1 of [RFC7468], except DER
    [X690] MUST be used.
@@ -1014,10 +1027,8 @@ Table of Contents
 
       -  32473.3.{42-}.{100-200}
 
-   *  A trust_anchor_negotiation property
-
    -----BEGIN CERTIFICATE PROPERTIES-----
-   ACoAAAAEgf1ZAQABABoAGAmRC5ELAgJkgUgNgf1Zgf1ZAwMqgGSBSAACAAA=
+   ACYAAAAEgf1ZAQABABoAGAmRC5ELAgJkgUgNgf1Zgf1ZAwMqgGSBSA==
    -----END CERTIFICATE PROPERTIES-----
    -----BEGIN CERTIFICATE-----
    MIIBVzCB/6ADAgECAgkAh7Uv5X8pplkwCgYIKoZIzj0EAwIwGjEYMBYGA1UEAwwP
@@ -1042,9 +1053,9 @@ Table of Contents
    The IANA registration for this media type is described in
    Section 12.2.
 
-7.5.  ACME Extension
+7.4.  ACME Extension
 
-   The format defined in Section 7.4 can be used with ACME's alternate
+   The format defined in Section 7.3 can be used with ACME's alternate
    format mechanism (see Section 7.4.2 of [RFC8555]) as follows.  When
    downloading certificates, a supporting client SHOULD include
    "application/pem-certificate-chain-with-properties" in its HTTP
@@ -1055,23 +1066,40 @@ Table of Contents
    trust_anchor_groups properties for use with this protocol, or other
    properties defined in another document.
 
-   When the ACME server provides multiple paths, e.g. with ACME's
-   alternate certificate chain mechanism (see Section 7.4.2 of
-   [RFC8555]), the ACME server SHOULD include the
-   trust_anchor_negotiation property on any paths it expects to gate on
-   trust anchor negotiation.  It SHOULD omit the property on any paths
-   which are possible fallbacks when no trust anchors match.
+   As described in Section 5.4.1, the authenticating party will have
+   different needs when picking paths based on trust anchor negotiation
+   and when picking a fallback path.  An ACME client MAY be configured
+   to process an ACME order for either case or both.  These cases differ
+   when the ACME server provides multiple paths in a single order, e.g.
+   as alternate resources described in Section 7.4.2 of [RFC8555]:
 
-   The authenticating party MAY override this recommendation.  In
-   particular, if the authenticating party combines certification paths
-   from two ACME orders, it might only consider some orders as a source
-   for fallback paths.
+   *  When processing an order for trust anchor negotiation, the ACME
+      client collects all paths from the order.  It configures each in
+      the authenticating party as a negotiated path.  The authenticating
+      party will then select between them for each connection.  In this
+      case, the heuristics described in Section 7.4.2 of [RFC8555] are
+      unnecessary.
 
-   When a path is gated on trust anchor negotiation, this protocol
-   removes the need for heuristics in determining which path to serve to
-   which relying party.
+   *  When processing an order for fallback paths, the ACME client's
+      behavior is unmodified from Section 7.4.2 of [RFC8555].  That is,
+      the ACME client uses its own heuristics to decide which path is
+      optimal and configure it as a fallback path.  ACME clients often
+      simply pick the main resource, so ACME servers SHOULD set the main
+      resource to a suitable fallback candidate.
 
-7.5.1.  Example
+   *  When processing an order for both cases, the ACME client performs
+      each of the above separately.  Note this means some path will be
+      installed as both a negotiated path and a fallback path.
+
+   An authenticating party that performs multiple ACME orders for the
+   same key type will typically only configure one of them as
+   contributing a fallback path, due to limited fallback selection
+   criteria.  Depending on the authenticating party's architecture, it
+   MAY do this by processing each ACME order differently or by always
+   outputting both cases for each ACME order and ignoring some of the
+   fallback outputs.
+
+7.4.1.  Example
 
    There are two CA operators, CA1 and CA2.  The authenticating party is
    configured to request certificates from ACME servers operated by each
@@ -1080,38 +1108,43 @@ Table of Contents
    When the authenticating party requests certificates from CA1, it
    receives:
 
-   *  Path 1A chains to an older root CA operated by CA1.  It does not
-      set trust_anchor_negotiation because CA1 considers this to be a
-      reasonable fallback for legacy relying parties.
+   *  Path 1A chains to an older root CA operated by CA1.  It is the
+      main resource because CA1 considers this to be a reasonable
+      fallback for legacy relying parties.
 
-   *  Path 1B chains to a newer root CA operated by CA1.  It sets
-      trust_anchor_negotiation because not all relying parties support
-      it yet.
+   *  Path 1B chains to a newer root CA operated by CA1.  It is an
+      alternate resource because not all relying parties support this
+      root.
 
    When the authenticating party requests certificates from CA2, it
    receives:
 
-   *  Path 2A chains to a root CA operated by CA2.  It does not set
-      trust_anchor_negotiation because CA2 considers this to be a
-      reasonable fallback for legacy relying parties.
+   *  Path 2A chains to a root CA operated by CA2.  It is the main
+      resource because CA2 considers this to be a reasonable fallback
+      for legacy relying parties.
 
-   *  Path 2B chains to a more specific intermediate CA.  It sets
-      trust_anchor_negotiation because not all relying parties preload
-      the intermediate.
+   *  Path 2B chains to a more specific intermediate CA.  It is an
+      alternate resource because not all relying parties preload the
+      intermediate.
 
    All paths include trust_anchor_id properties describing their
    corresponding issuer.  The authenticating party's TLS software will
    consider all four in connections that use the trust_anchors
    extension.
 
-   For other connections, the TLS software needs to determine fallback
-   paths.  Although both 1A and 2A lack the trust_anchor_negotiation
-   property, the authenticating party knows that CA2 is more
-   ubiquitously trusted among its supported relying parties than CA1.
-   It configures its TLS software to use CA2 as the source of the
-   fallback path, and so only path 2A will be used as fallback.
+   For connections without trust anchor negotiation, there might be no
+   selection criteria that distinguish between these candidates.  The
+   ACME client thus heuristically configures a single fallback
+   certificate:
 
-7.6.  Representing Multiple Paths
+   The ACME client honors the ACME server's choice of main resource in
+   each order, so it discards 1B and 2B.  Between 1A and 2B, the
+   authenticating party believes CA2 is more ubiquitously trusted among
+   its supported relying parties than CA1.  It configures its ACME
+   client to use CA2 as the source of the fallback path.  Path 2A is
+   thus chosen as fallback.
+
+7.5.  PEM Credential Lists
 
    While ACME represents each certification path separately,
    applications might combine multiple certification paths in one file
@@ -1121,27 +1154,26 @@ Table of Contents
       order in a file.  The TLS server might then be configured to load
       certificates from the files from each order.
 
-   *  A deployment might combine the paths from all ACME orders in a
-      single file.  The TLS server might then be configured to load its
-      full certificate configuration from the file.
+   *  A deployment might combine the paths from multiple ACME orders in
+      a single file.  The TLS server might then be configured to load
+      its full certificate configuration from the file.
 
-   This section extends the PEM representation defined in Section 7.4
-   for such cases.
+   This section defines a _PEM credential list_ format for such cases.
+   A PEM credential list contains a concatenated list of certification
+   paths, each represented as in Section 7.3.  Each path MUST begin with
+   a CertificatePropertyList, which signals a new path to the decoder.
 
-   A list of certification paths is represented in PEM by concatenating
-   their corresponding PEM representations.  Each path MUST begin with a
-   CertificatePropertyList, which signals a new path to the decoder.  If
-   the path has no properties configured, the corresponding PEM-encoded
-   CertificatePropertyList is as follows:
+   Depending on the application, the order of paths MAY be significant
+   or MAY be ignored.  For example:
 
-   -----BEGIN CERTIFICATE PROPERTIES-----
-   AAA=
-   -----END CERTIFICATE PROPERTIES-----
+   *  In deployments where the TLS server software combines multiple
+      files and computes a final preference order, the input order will
+      be ignored, so the ACME client might leave the order arbitrary.
 
-   Paths are ordered by the encoder's preference, with the most
-   preferred encoded first.  Depending on the application, the decoder
-   might use this preference order, or it might override it with another
-   ordering.
+   *  In deployments where the TLS server expects a single combined,
+      ordered certificate configuration, the component that produces the
+      combined file would be expected to determine the preferernce
+      order.
 
    This format does not directly represent private keys.  However,
    applications MAY combine this format with private keys in one of
@@ -1159,7 +1191,7 @@ Table of Contents
    The following example file contains two certification paths:
 
    -----BEGIN CERTIFICATE PROPERTIES-----
-   ACoAAAAEgf1ZAQABABoAGAmRC5ELAgJkgUgNgf1Zgf1ZAwMqgGSBSAACAAA=
+   ACYAAAAEgf1ZAQABABoAGAmRC5ELAgJkgUgNgf1Zgf1ZAwMqgGSBSA==
    -----END CERTIFICATE PROPERTIES-----
    -----BEGIN CERTIFICATE-----
    MIIBVzCB/6ADAgECAgkAh7Uv5X8pplkwCgYIKoZIzj0EAwIwGjEYMBYGA1UEAwwP
@@ -1464,9 +1496,9 @@ Table of Contents
 
    2.  Trust anchors whose IDs the relying party sends _conditionally_,
        i.e. only if the server offers them.  For example, the relying
-       party may indicate support for a trust anchor if its ID is listed
-       in the server's HTTPS/SVCB record or trust anchor list in
-       EncryptedExtensions.
+       party might only indicate support for a trust anchor in response
+       to a matching EncryptedExtensions in the recovery flow (see
+       Section 5.6).
 
    3.  Trust anchors whose IDs the relying party sends
        _unconditionally_, i.e. independently of the authenticating
@@ -1503,6 +1535,11 @@ Table of Contents
    extension based on prior state may allow observers to correlate
    across connections.  Relying parties SHOULD NOT maintain such state
    across connections that are intended to be uncorrelated.
+
+   The serialization order of the requested trust anchor list can
+   introduce a correlation signal if it varies between clients but
+   persists across connections.  Relying parties SHOULD mitigate this by
+   serializing the IDs in a canonical order.
 
 10.2.  Authenticating Parties
 
@@ -1654,13 +1691,16 @@ Table of Contents
    | Value | Extension     |TLS| DTLS-Only | Recommended | Reference  |
    |       | Name          |1.3|           |             |            |
    +=======+===============+===+===========+=============+============+
-   | TBD   | trust_anchors |CH,| N         | Y           | [this-RFC] |
+   | 51764 | trust_anchors |CH,| N         | Y           | [this-RFC] |
    |       |               |EE,|           |             |            |
    |       |               |CR,|           |             |            |
    |       |               |CT |           |             |            |
    +-------+---------------+---+-----------+-------------+------------+
 
                                  Table 1
+
+   The value for the "Comment" column of this entry is "For TLS 1.3 or
+   later".
 
 12.2.  Media Type Updates
 
@@ -1683,7 +1723,7 @@ Table of Contents
 
    Interoperability considerations:  None
 
-   Published specification:  [this-RFC, Section 7.4]
+   Published specification:  [this-RFC, Section 7.3]
 
    Applications that use this media type:  ACME clients and servers,
       HTTP servers, other applications that need to be configured with a
@@ -1718,8 +1758,9 @@ Table of Contents
 
                                   Table 2
 
-   IANA is requested to add the following entry to the "SMI Security for
-   PKIX Relative Distinguished Name Attribute" registry [RFC9925]:
+   IANA is requested to update the "References" column of the id-rdna-
+   trustAnchorID entry in the "SMI Security for PKIX Relative
+   Distinguished Name Attribute" registry [RFC9925] as follows:
 
              +=========+=======================+============+
              | Decimal | Description           | References |
@@ -1729,21 +1770,25 @@ Table of Contents
 
                                  Table 3
 
-12.4.  CertificatePropertyType Registry
+12.4.  TLS CertificatePropertyType Registry
 
-   IANA is requested to create the "CertificatePropertyType" registry
-   within the "Transport Layer Security (TLS) Extensions" group.  The
-   initial entries in the registry are as follows:
+   IANA is requested to create the "TLS CertificatePropertyType"
+   registry within the "Transport Layer Security (TLS) Extensions"
+   group.  The initial entries in the registry are as follows:
 
-            +=========+==========================+============+
-            | Decimal | Description              | References |
-            +=========+==========================+============+
-            | 0       | trust_anchor_id          | [this-RFC] |
-            +---------+--------------------------+------------+
-            | 1       | trust_anchor_groups      | [this-RFC] |
-            +---------+--------------------------+------------+
-            | 2       | trust_anchor_negotiation | [this-RFC] |
-            +---------+--------------------------+------------+
+          +=============+==========================+============+
+          | Decimal     | Description              | References |
+          +=============+==========================+============+
+          | 0           | trust_anchor_id          | [this-RFC] |
+          +-------------+--------------------------+------------+
+          | 1           | trust_anchor_groups      | [this-RFC] |
+          +-------------+--------------------------+------------+
+          | 2           | Reserved                 | [this-RFC] |
+          +-------------+--------------------------+------------+
+          | 3-65279     | Unassigned               |            |
+          +-------------+--------------------------+------------+
+          | 65280-65535 | Reserved for Private Use | [this-RFC] |
+          +-------------+--------------------------+------------+
 
                                   Table 4
 
@@ -1754,6 +1799,11 @@ Table of Contents
 
    *  Values in the range 65280-65535 are reserved for Private Use
       [RFC8126].
+
+   The registry has the following note:
+
+      Note: All entries in this registry are intended for TLS 1.3 or
+      later, per [RFC9851].
 
 13.  References
 
@@ -1864,9 +1914,9 @@ Table of Contents
               Benjamin, D., O'Brien, D., Westerbaan, B., Valenta, L.,
               and F. Valsorda, "Merkle Tree Certificates", Work in
               Progress, Internet-Draft, draft-ietf-plants-merkle-tree-
-              certs-07, 7 October 2026,
+              certs-08, 1 November 2026,
               <https://datatracker.ietf.org/doc/html/draft-ietf-plants-
-              merkle-tree-certs-07>.
+              merkle-tree-certs-08>.
 
    [MOZILLA-ROOTS]
               Mozilla, "Mozilla Included CA Certificate List", 30 August
@@ -1889,6 +1939,10 @@ Table of Contents
    [RFC7469]  Evans, C., Palmer, C., and R. Sleevi, "Public Key Pinning
               Extension for HTTP", RFC 7469, DOI 10.17487/RFC7469, April
               2015, <https://www.rfc-editor.org/rfc/rfc7469>.
+
+   [RFC9851]  Salz, R. and N. Aviram, "TLS 1.2 is in Feature Freeze",
+              RFC 9851, DOI 10.17487/RFC9851, July 2026,
+              <https://www.rfc-editor.org/rfc/rfc9851>.
 
    [SCTNotAfter]
               Adrian, D., "How to distrust a CA without any certificate
@@ -2004,9 +2058,9 @@ B.1.  Invalid IDs or Patterns
 
 Acknowledgements
 
-   The authors thank Nick Harper, Ilari Liusvaara, and Emily Stark for
-   many valuable discussions and insights which led to this document.
-   Thanks also to Aaron Gable for providing feedback on ACME extensions.
+   The authors thank Aaron Gable, Egor Gudzenko, Nick Harper, Ilari
+   Liusvaara, Shivan Kaul Sahib, and Emily Stark for valuable
+   discussions, reviewing the document, and providing feedback.
 
 Authors' Addresses
 
