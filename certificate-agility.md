@@ -109,7 +109,7 @@ This section describes a recommended design for HTTP server deployments where th
 
 [Other designs](#alternatives) are discussed at the end of this document.
 
-### Credential lists {#credential-lists}
+### Credential lists
 
 HTTP deployments will need *some* format to represent their certificates, and to communicate between HTTP servers and ACME clients. Trust Anchor IDs defines a [credential list format](https://www.ietf.org/archive/id/draft-ietf-tls-trust-anchor-ids-08.html#name-pem-credential-lists) for this. It stores a sequence of certificate chains, each with an associated CertificatePropertyList.
 
@@ -243,7 +243,7 @@ The current draft APIs can be found [here](https://github.com/openssl/openssl/bl
 
 The intention is that HTTP server configuration files can be fairly straightforwardly translated to TLS library API callers. Bob Beck has some proof-of-concept branches of [Apache httpd](https://github.com/bob-beck/apache-httpd), [HAProxy](https://github.com/bob-beck/haproxy), and [NGINX](https://github.com/bob-beck/nginx).
 
-## Alternatives {#alternatives}
+## Alternatives
 
 These recommendations use a model where most of the complex logic is outside the HTTP server itself and pushed either to the TLS library on one end, or the ACME client on the other end. But other architectures are possible.
 
