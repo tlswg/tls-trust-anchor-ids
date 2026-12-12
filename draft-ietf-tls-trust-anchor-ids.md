@@ -281,6 +281,21 @@ If the relying party is a client, it is not necessary for the requested trust an
 
 If the client list is inaccurate, it is possible the server will select an untrusted certificate. The connection will then fail. Clients that send potentially inaccurate lists SHOULD implement the recovery mechanism described in {{recovery}}. The associated IDs of individual trust anchors are used in recovery. Recovery requires a round-trip, so clients SHOULD send as accurate a list as feasible.
 
+### X.509 Trust Anchor ID extension
+
+X.509 certificates representing certificate authorities or trust anchors MAY carry the `ext-trustAnchorId` X.509 extension.
+
+If present, the `extnID` MUST be `id-rdna-trustAnchorID`, `critical` MUST be `false` and `extnValue` MUST be RELATIVE-OID that is the trust anchor ID of the certificate authority the certificate is for.
+
+When certificate containing the extension is loaded as a trust anchor, the relying party SHOULD add the ID to set of IDs to send in the TLS `trust_anchors` extension in the `client_hello` or `certificate_request` message.
+
+Using the `id-rdna-trustAnchorID` attribute for this purpose is not possible, because it is part of CA name, which is immutable, whereas a trust anchor ID can be assigned to an existing CA. Additionally, that information might not be correct for non-standalone certificates.
+
+It is not feasible to place this information in a sidecar, because of the API design in many TLS libraries.
+
+For information on how to remove the signature from a trust anchor, see {{!RFC9925}}.
+
+
 ## Authenticating Party Configuration
 
 The authenticating party compares the requested trust anchor IDs with its candidate certification paths. To do this, each candidate certification path that participates in this protocol MUST be configured with:
@@ -996,6 +1011,12 @@ id-rdna-trustAnchorID OBJECT IDENTIFIER ::= {
 at-trustAnchorID ATTRIBUTE ::= {
     TYPE RELATIVE-OID
     IDENTIFIED BY id-rdna-trustAnchorID
+}
+
+ext-trustAnchorId EXTENSION ::= {
+    SYNTAX RELATIVE-OID
+    IDENTIFIED BY id-rdna-trustAnchorID
+    CRITICALITY FALSE
 }
 
 END
