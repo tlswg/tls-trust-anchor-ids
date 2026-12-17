@@ -212,13 +212,15 @@ Trust anchor IDs can be encoded as a PKIX distinguished name ({{Section 4.1.2.4 
 This distinguished name has a single relative distinguished name, which has a single attribute, defined below.
 
 ~~~asn.1
+-- The relative OID value MUST be a valid trust anchor ID.
+TrustAnchorID ::= RELATIVE-OID
+
 id-rdna-trustAnchorID OBJECT IDENTIFIER ::= {
     iso(1) identified-organization(3) dod(6) internet(1) security(5)
     mechanisms(5) pkix(7) rdna(25) 3 }
 
--- The attribute value MUST be a valid trust anchor ID.
 at-trustAnchorID ATTRIBUTE ::= {
-    TYPE RELATIVE-OID
+    TYPE TrustAnchorID
     IDENTIFIED BY id-rdna-trustAnchorID
 }
 ~~~
@@ -280,6 +282,26 @@ If the relying party is a client, it is not necessary for the requested trust an
 * The client MAY send trust anchors it does not trust. This can reduce fingerprinting if, e.g., default instances of the client send this value, but an individual user has configured their software to distrust the CA.
 
 If the client list is inaccurate, it is possible the server will select an untrusted certificate. The connection will then fail. Clients that send potentially inaccurate lists SHOULD implement the recovery mechanism described in {{recovery}}. The associated IDs of individual trust anchors are used in recovery. Recovery requires a round-trip, so clients SHOULD send as accurate a list as feasible.
+
+### X.509 Trust Anchor ID extension
+
+X.509 certificates representing certificate authorities or trust anchors MAY carry a non-critical extension of type `id-pe-trustAnchorID`, defined below:
+
+~~~asn.1
+id-pe-trustAnchorID OBJECT IDENTIFIER ::= {
+    iso(1) identified-organization(3) dod(6) internet(1)
+    security(5) mechanisms(5) pkix(7) id-pe(1) TBD2 }
+
+ext-trustAnchorID EXTENSION ::= {
+    SYNTAX TrustAnchorID
+    IDENTIFIED BY id-pe-trustAnchorID
+    CRITICALITY FALSE
+}
+~~~
+
+Its value is the trust anchor ID of the certificate authority described by the certificate. When a certificate containing the extension is loaded as a trust anchor, the relying party SHOULD add the ID to set of IDs to send in the TLS `trust_anchors` extension in the ClientHello or CertificateRequest message.
+
+This extension allows configuring trust anchor IDs in relying parties whose trust anchor configuration is simply a list of X.509 certificates. It can, in combination with {{?RFC9925}}, be inserted into a locally-configured certificate even if the CA's name did not follow the convention in {{pkix-distinguished-name}}.
 
 ## Authenticating Party Configuration
 
@@ -935,15 +957,21 @@ Change controller:
 
 IANA is requested to create the following entry in the SMI Security for PKIX Module Identifier registry, defined by {{!RFC7299}}:
 
-| Decimal | Description                 | References |
-|---------|-----------------------------|------------|
-| TBD     | id-mod-trustAnchorIDs-2025  | [this-RFC] |
+| Decimal  | Description                 | References |
+|----------|-----------------------------|------------|
+| TBD1     | id-mod-trustAnchorIDs-2025  | [this-RFC] |
 
 IANA is requested to update the "References" column of the id-rdna-trustAnchorID entry in the "SMI Security for PKIX Relative Distinguished Name Attribute" registry {{!RFC9925}} as follows:
 
 | Decimal | Description           | References |
 |---------|-----------------------|------------|
 | 3       | id-rdna-trustAnchorID | [this-RFC] |
+
+IANA is requested to create the following entry in the SMI Security for PKIX Certificate Extension registry, defined by {{!RFC7299}}:
+
+| Decimal  | Description         | References |
+|----------|---------------------|------------|
+| TBD2     | id-pe-trustAnchorID | [this-RFC] |
 
 ## TLS CertificatePropertyType Registry
 
@@ -976,26 +1004,38 @@ This ASN.1 module uses the conventions established by {{!RFC5912}}.
 TrustAnchorIDs-2025
   { iso(1) identified-organization(3) dod(6) internet(1)
     security(5) mechanisms(5) pkix(7) id-mod(0)
-    id-mod-trustAnchorIDs-2025(TBD) }
+    id-mod-trustAnchorIDs-2025(TBD1) }
 
 DEFINITIONS IMPLICIT TAGS ::=
 BEGIN
 
 IMPORTS
-  ATTRIBUTE
+  ATTRIBUTE, EXTENSION
   FROM PKIX-CommonTypes-2009 -- in [RFC5912]
     { iso(1) identified-organization(3) dod(6) internet(1)
       security(5) mechanisms(5) pkix(7) id-mod(0)
       id-mod-pkixCommon-02(57) } ;
 
+-- The relative OID value MUST be a valid trust anchor ID.
+TrustAnchorID ::= RELATIVE-OID
+
 id-rdna-trustAnchorID OBJECT IDENTIFIER ::= {
     iso(1) identified-organization(3) dod(6) internet(1) security(5)
     mechanisms(5) pkix(7) rdna(25) 3 }
 
--- The attribute value MUST be a valid trust anchor ID.
 at-trustAnchorID ATTRIBUTE ::= {
-    TYPE RELATIVE-OID
+    TYPE TrustAnchorID
     IDENTIFIED BY id-rdna-trustAnchorID
+}
+
+id-pe-trustAnchorID OBJECT IDENTIFIER ::= {
+    iso(1) identified-organization(3) dod(6) internet(1)
+    security(5) mechanisms(5) pkix(7) id-pe(1) TBD2 }
+
+ext-trustAnchorID EXTENSION ::= {
+    SYNTAX TrustAnchorID
+    IDENTIFIED BY id-pe-trustAnchorID
+    CRITICALITY {FALSE}
 }
 
 END
