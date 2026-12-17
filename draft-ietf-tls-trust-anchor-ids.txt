@@ -5,12 +5,12 @@
 Transport Layer Security                                         B. Beck
 Internet-Draft                                                   OpenSSL
 Intended status: Standards Track                             D. Benjamin
-Expires: 11 June 2027                                         Google LLC
+Expires: 20 June 2027                                         Google LLC
                                                               D. O'Brien
                                                                         
                                                               K. Nekritz
                                                                     Meta
-                                                         8 December 2026
+                                                        17 December 2026
 
 
                       TLS Trust Anchor Identifiers
@@ -56,7 +56,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 11 June 2027.
+   This Internet-Draft will expire on 20 June 2027.
 
 Copyright Notice
 
@@ -83,6 +83,7 @@ Table of Contents
    5.  TLS Extension
      5.1.  Extension Syntax
      5.2.  Relying Party Configuration
+       5.2.1.  X.509 Trust Anchor ID extension
      5.3.  Authenticating Party Configuration
        5.3.1.  Trust Anchor ID Patterns
      5.4.  Certificate Selection
@@ -352,13 +353,15 @@ Table of Contents
    This distinguished name has a single relative distinguished name,
    which has a single attribute, defined below.
 
+   -- The relative OID value MUST be a valid trust anchor ID.
+   TrustAnchorID ::= RELATIVE-OID
+
    id-rdna-trustAnchorID OBJECT IDENTIFIER ::= {
        iso(1) identified-organization(3) dod(6) internet(1) security(5)
        mechanisms(5) pkix(7) rdna(25) 3 }
 
-   -- The attribute value MUST be a valid trust anchor ID.
    at-trustAnchorID ATTRIBUTE ::= {
-       TYPE RELATIVE-OID
+       TYPE TrustAnchorID
        IDENTIFIED BY id-rdna-trustAnchorID
    }
 
@@ -472,6 +475,34 @@ Table of Contents
    recovery mechanism described in Section 5.6.  The associated IDs of
    individual trust anchors are used in recovery.  Recovery requires a
    round-trip, so clients SHOULD send as accurate a list as feasible.
+
+5.2.1.  X.509 Trust Anchor ID extension
+
+   X.509 certificates representing certificate authorities or trust
+   anchors MAY carry a non-critical extension of type id-pe-
+   trustAnchorID, defined below:
+
+   id-pe-trustAnchorID OBJECT IDENTIFIER ::= {
+       iso(1) identified-organization(3) dod(6) internet(1)
+       security(5) mechanisms(5) pkix(7) id-pe(1) TBD2 }
+
+   ext-trustAnchorID EXTENSION ::= {
+       SYNTAX TrustAnchorID
+       IDENTIFIED BY id-pe-trustAnchorID
+       CRITICALITY FALSE
+   }
+
+   Its value is the trust anchor ID of the certificate authority
+   described by the certificate.  When a certificate containing the
+   extension is loaded as a trust anchor, the relying party SHOULD add
+   the ID to set of IDs to send in the TLS trust_anchors extension in
+   the ClientHello or CertificateRequest message.
+
+   This extension allows configuring trust anchor IDs in relying parties
+   whose trust anchor configuration is simply a list of X.509
+   certificates.  It can, in combination with [RFC9925], be inserted
+   into a locally-configured certificate even if the CA's name did not
+   follow the convention in Section 4.1.
 
 5.3.  Authenticating Party Configuration
 
@@ -1753,7 +1784,7 @@ Table of Contents
            +=========+============================+============+
            | Decimal | Description                | References |
            +=========+============================+============+
-           | TBD     | id-mod-trustAnchorIDs-2025 | [this-RFC] |
+           | TBD1    | id-mod-trustAnchorIDs-2025 | [this-RFC] |
            +---------+----------------------------+------------+
 
                                   Table 2
@@ -1769,6 +1800,17 @@ Table of Contents
              +---------+-----------------------+------------+
 
                                  Table 3
+
+   IANA is requested to create the following entry in the SMI Security
+   for PKIX Certificate Extension registry, defined by [RFC7299]:
+
+              +=========+=====================+============+
+              | Decimal | Description         | References |
+              +=========+=====================+============+
+              | TBD2    | id-pe-trustAnchorID | [this-RFC] |
+              +---------+---------------------+------------+
+
+                                 Table 4
 
 12.4.  TLS CertificatePropertyType Registry
 
@@ -1790,7 +1832,7 @@ Table of Contents
           | 65280-65535 | Reserved for Private Use | [this-RFC] |
           +-------------+--------------------------+------------+
 
-                                  Table 4
+                                  Table 5
 
    New values are allocated according to the following process:
 
@@ -1956,26 +1998,38 @@ Appendix A.  ASN.1 Module
    TrustAnchorIDs-2025
      { iso(1) identified-organization(3) dod(6) internet(1)
        security(5) mechanisms(5) pkix(7) id-mod(0)
-       id-mod-trustAnchorIDs-2025(TBD) }
+       id-mod-trustAnchorIDs-2025(TBD1) }
 
    DEFINITIONS IMPLICIT TAGS ::=
    BEGIN
 
    IMPORTS
-     ATTRIBUTE
+     ATTRIBUTE, EXTENSION
      FROM PKIX-CommonTypes-2009 -- in [RFC5912]
        { iso(1) identified-organization(3) dod(6) internet(1)
          security(5) mechanisms(5) pkix(7) id-mod(0)
          id-mod-pkixCommon-02(57) } ;
 
+   -- The relative OID value MUST be a valid trust anchor ID.
+   TrustAnchorID ::= RELATIVE-OID
+
    id-rdna-trustAnchorID OBJECT IDENTIFIER ::= {
        iso(1) identified-organization(3) dod(6) internet(1) security(5)
        mechanisms(5) pkix(7) rdna(25) 3 }
 
-   -- The attribute value MUST be a valid trust anchor ID.
    at-trustAnchorID ATTRIBUTE ::= {
-       TYPE RELATIVE-OID
+       TYPE TrustAnchorID
        IDENTIFIED BY id-rdna-trustAnchorID
+   }
+
+   id-pe-trustAnchorID OBJECT IDENTIFIER ::= {
+       iso(1) identified-organization(3) dod(6) internet(1)
+       security(5) mechanisms(5) pkix(7) id-pe(1) TBD2 }
+
+   ext-trustAnchorID EXTENSION ::= {
+       SYNTAX TrustAnchorID
+       IDENTIFIED BY id-pe-trustAnchorID
+       CRITICALITY {FALSE}
    }
 
    END
