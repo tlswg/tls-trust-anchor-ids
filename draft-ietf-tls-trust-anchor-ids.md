@@ -406,13 +406,23 @@ It does not contain any of the following IDs:
 
 This document extends TLS certificate selection ({{Section 4.5.1.2 of !RFC9846}}) as follows:
 
-* If the ClientHello or CertificateRequest contains a `trust_anchors` extension, the authenticating party SHOULD send a certification path that matches the requested trust anchor IDs, as described in {{authenticating-party-configuration}}. See {{strict-certification-paths}} for additional requirements in this case.
+* If the ClientHello or CertificateRequest contains a `trust_anchors` extension, the authenticating party SHOULD send a certification path that matches the requested trust anchor IDs, as described in {{authenticating-party-configuration}}. See {{signature-algorithms}} and {{strict-certification-paths}} for additional requirements in this case.
 
 * If the ClientHello or CertificateRequest contains both `trust_anchors` and `certificate_authorities`, certification paths that satisfy either extension's criteria MAY be used. This additionally applies to future extensions which play a similar role.
 
 * If no certification paths satisfy either extension, the authenticating party MAY return a `handshake_failure` alert, or send some fallback certificate, without considering `trust_anchors` or `certificate_authorities`.
 
 When the authenticating party is a server, {{recovery}} describes an additional requirement for servers that implement this protocol.
+
+### Signature Algorithms
+
+When sending certification paths that match trust anchor IDs, TLS implementations MUST skip the following check from {{Section 4.5.1.2 of !RFC9846}}:
+
+> All certificates provided by the sender MUST be signed by a signature algorithm advertised by the peer, if it is able to provide such a chain (see {{Section 4.3.3 of !RFC9846}}).
+
+This check compares X.509 AlgorithmIdentifiers to TLS SignatureScheme codepoints. A TLS implementation that performs this check cannot map unrecognized AlgorithmIdentifiers. Rejecting unrecognized AlgorithmIdentifiers prevents applications from quickly transitioning PKIs to new algorithms. This is particularly of concern when algorithms are found weak.
+
+Skipping this check encodes the knowledge that, when the relying party is known to trust the trust anchor, the signature algorithm used by the trust anchor key can already be assumed supported by any relying party that trusts the trust anchor.
 
 ### Ordering Candidates
 
