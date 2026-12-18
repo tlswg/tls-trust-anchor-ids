@@ -410,7 +410,7 @@ This document extends TLS certificate selection ({{Section 4.5.1.2 of !RFC9846}}
 
 * If the ClientHello or CertificateRequest contains both `trust_anchors` and `certificate_authorities`, certification paths that satisfy either extension's criteria MAY be used. This additionally applies to future extensions which play a similar role.
 
-* If no certification paths satisfy either extension, the authenticating party MAY return a `handshake_failure` alert, or send some fallback certificate, without considering `trust_anchors` or `certificate_authorities`.
+* If no certification paths satisfy either extension, the authenticating party MAY send some fallback certificate, selected without considering `trust_anchors` or `certificate_authorities`. See {{ordering-candidates}} for more discussion.
 
 When the authenticating party is a server, {{recovery}} describes an additional requirement for servers that implement this protocol.
 
