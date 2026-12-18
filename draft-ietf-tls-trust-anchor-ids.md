@@ -412,6 +412,8 @@ This document extends TLS certificate selection ({{Section 4.5.1.2 of !RFC9846}}
 
 * If no certification paths satisfy either extension, the authenticating party MAY return a `handshake_failure` alert, or send some fallback certificate, without considering `trust_anchors` or `certificate_authorities`.
 
+* {{signature-algorithms-property}} extends how certificate signature algorithms are matched against the peer.
+
 When the authenticating party is a server, {{recovery}} describes an additional requirement for servers that implement this protocol.
 
 ### Ordering Candidates
@@ -525,6 +527,7 @@ enum {
     trust_anchor_id(0),
     trust_anchor_groups(1),
     /* 2 is reserved by older versions of this protocol */
+    signature_algorithms(3),
     (2^16-1)
 } CertificatePropertyType;
 
@@ -542,6 +545,7 @@ This document defines three properties:
 
 * `trust_anchor_id`, defined in {{trust-anchor-id-property}}
 * `trust_anchor_groups`, defined in {{trust-anchor-groups-property}}
+* `signature_algorithms`, defined in {{signature-algorithms-property}}
 
 Future documents MAY define other properties for use with other mechanisms. Such a document MUST define the format of the `data` field and how authenticating parties interpret the property. Authenticating parties MUST ignore properties with unrecognized CertificatePropertyType values.
 
@@ -558,6 +562,38 @@ opaque TrustAnchorIDPattern<0..2^8-1>;
 
 TrustAnchorIDPattern TrustAnchorIDPatternList<1..2^16-1>;
 ~~~
+
+## Signature Algorithms Property
+
+{{Section 4.5.1.2 of !RFC9846}} says:
+
+> All certificates provided by the sender MUST be signed by a signature algorithm advertised by the peer, if it is able to provide such a chain (see {{Section 4.3.3 of !RFC9846}}).
+
+This compares certificate signature algorithms against the relying party's `signature_algorithms_cert` extension, or `signature_algorithms` extension if not present. While this incorporates X.509 algorithm support into certificate selection, it presents some problems:
+
+* This check compares X.509 AlgorithmIdentifiers to TLS SignatureScheme codepoints. A TLS implementation that performs this check cannot map unrecognized AlgorithmIdentifiers. Rejecting unrecognized AlgorithmIdentifiers prevents applications from quickly transitioning PKIs to new algorithms. This is particularly of concern when algorithms are found weak.
+
+* Mapping an AlgorithmIdentifier to a SignatureScheme can require the issuer's public key, but authenticating parties often do not have the trust anchor's public key available. For example, `rsa_pss_rsae_sha256` and `rsa_pss_pss_sha256` differ in the signing key's SubjectPublicKeyInfo encoding. `ecdsa_secp256r1_sha256` specifies the ECDSA curve, but ecdsa-with-SHA256 {{?RFC5758}} only specifies the hash.
+
+* The signature algorithm used by the trust anchor key can already be assumed supported by any relying party that trusts the trust anchor. These algorithms would otherwise not need to participate in this mechanism.
+
+This section defines the `signature_algorithms` certificate property, which moves the mapping process into TLS configuration. Its `data` field contains a SignatureSchemeListOrEmpty structure, defined below. Its value is the list of signature algorithms used in the certification path, expressed as TLS SignatureScheme codepoints ({{Section 4.3.3 of !RFC9846}}).
+
+~~~
+SignatureScheme SignatureSchemeListOrEmpty<0..2^16-2>;
+~~~
+
+This list MAY omit any signature algorithms that can be assumed supported by any relying parties that support the path's trust anchor. It MAY have length zero if all algorithms would be omitted.
+
+This property extends the quoted text from {{Section 4.5.1.2 of !RFC9846}} as follows:
+
+If the `signature_algorithms` property is present on a candidate certificate, then if every SignatureScheme in the property is advertised by the peer, this condition is considered to hold. That is:
+
+* If the authenticating party performs this check and the property is present, it compares the values in the property against the relying party's list, instead of decoding the certificate itself. The authenticating party MUST accept unrecognized SignatureScheme values in the property and compare them opaquely against SignatureScheme values in relying party extension.
+
+* If the property is present and contains a zero-length algorithm list, the condition is vacuously true and the authenticating party skips this check.
+
+This property does not impact the CertificateVerify signature in TLS itself. It also does not, on its own, instruct the TLS implementation to check certificate signature algorithms. Today, many TLS implementations do not implement this check and thus are not impacted by the problems described above. If the TLS implementation would otherwise select a certificate independent of this check, it MAY continue to do so in the presence of this property.
 
 ## PEM Representation
 
@@ -587,10 +623,11 @@ The following is an example file with a certification path containing an end-ent
 * A `trust_anchor_groups` property with two patterns:
   * `2187.2.{100-200}`
   * `32473.3.{42-}.{100-200}`
+* A `signature_algorithms` property with a single signature algorithm, `ecdsa_p256_sha256`
 
 ~~~
 -----BEGIN CERTIFICATE PROPERTIES-----
-ACYAAAAEgf1ZAQABABoAGAmRC5ELAgJkgUgNgf1Zgf1ZAwMqgGSBSA==
+AC4AAAAEgf1ZAQABABoAGAmRC5ELAgJkgUgNgf1Zgf1ZAwMqgGSBSAADAAQAAgQD
 -----END CERTIFICATE PROPERTIES-----
 -----BEGIN CERTIFICATE-----
 MIIBVzCB/6ADAgECAgkAh7Uv5X8pplkwCgYIKoZIzj0EAwIwGjEYMBYGA1UEAwwP
@@ -675,7 +712,7 @@ The following example file contains two certification paths:
 
 ~~~
 -----BEGIN CERTIFICATE PROPERTIES-----
-ACYAAAAEgf1ZAQABABoAGAmRC5ELAgJkgUgNgf1Zgf1ZAwMqgGSBSA==
+AC4AAAAEgf1ZAQABABoAGAmRC5ELAgJkgUgNgf1Zgf1ZAwMqgGSBSAADAAQAAgQD
 -----END CERTIFICATE PROPERTIES-----
 -----BEGIN CERTIFICATE-----
 MIIBVzCB/6ADAgECAgkAh7Uv5X8pplkwCgYIKoZIzj0EAwIwGjEYMBYGA1UEAwwP
@@ -982,7 +1019,8 @@ IANA is requested to create the "TLS CertificatePropertyType" registry within th
 | 0           | trust_anchor_id          | [this-RFC] |
 | 1           | trust_anchor_groups      | [this-RFC] |
 | 2           | Reserved                 | [this-RFC] |
-| 3-65279     | Unassigned               |            |
+| 3           | signature_algorithms     | [this-RFC] |
+| 4-65279     | Unassigned               |            |
 | 65280-65535 | Reserved for Private Use | [this-RFC] |
 
 New values are allocated according to the following process:
