@@ -700,9 +700,9 @@ Table of Contents
       role.
 
    *  If no certification paths satisfy either extension, the
-      authenticating party MAY return a handshake_failure alert, or send
-      some fallback certificate, without considering trust_anchors or
-      certificate_authorities.
+      authenticating party MAY send some fallback certificate, selected
+      without considering trust_anchors or certificate_authorities.  See
+      Section 5.4.2 for more discussion.
 
    When the authenticating party is a server, Section 5.6 describes an
    additional requirement for servers that implement this protocol.

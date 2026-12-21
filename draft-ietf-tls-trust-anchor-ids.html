@@ -1833,7 +1833,7 @@ ext-trustAnchorID EXTENSION ::= {
             <p id="section-5.4-2.2.1">If the ClientHello or CertificateRequest contains both <code>trust_anchors</code> and <code>certificate_authorities</code>, certification paths that satisfy either extension's criteria MAY be used. This additionally applies to future extensions which play a similar role.<a href="#section-5.4-2.2.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-5.4-2.3">
-            <p id="section-5.4-2.3.1">If no certification paths satisfy either extension, the authenticating party MAY return a <code>handshake_failure</code> alert, or send some fallback certificate, without considering <code>trust_anchors</code> or <code>certificate_authorities</code>.<a href="#section-5.4-2.3.1" class="pilcrow">¶</a></p>
+            <p id="section-5.4-2.3.1">If no certification paths satisfy either extension, the authenticating party MAY send some fallback certificate, selected without considering <code>trust_anchors</code> or <code>certificate_authorities</code>. See <a href="#ordering-candidates" class="auto internal xref">Section 5.4.2</a> for more discussion.<a href="#section-5.4-2.3.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
 <p id="section-5.4-3">When the authenticating party is a server, <a href="#recovery" class="auto internal xref">Section 5.6</a> describes an additional requirement for servers that implement this protocol.<a href="#section-5.4-3" class="pilcrow">¶</a></p>
