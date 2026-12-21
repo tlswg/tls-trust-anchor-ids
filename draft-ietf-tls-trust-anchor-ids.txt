@@ -5,12 +5,12 @@
 Transport Layer Security                                         B. Beck
 Internet-Draft                                                   OpenSSL
 Intended status: Standards Track                             D. Benjamin
-Expires: 20 June 2027                                         Google LLC
+Expires: 24 June 2027                                         Google LLC
                                                               D. O'Brien
                                                                         
                                                               K. Nekritz
                                                                     Meta
-                                                        17 December 2026
+                                                        21 December 2026
 
 
                       TLS Trust Anchor Identifiers
@@ -56,7 +56,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 20 June 2027.
+   This Internet-Draft will expire on 24 June 2027.
 
 Copyright Notice
 
@@ -87,7 +87,8 @@ Table of Contents
      5.3.  Authenticating Party Configuration
        5.3.1.  Trust Anchor ID Patterns
      5.4.  Certificate Selection
-       5.4.1.  Ordering Candidates
+       5.4.1.  Signature Algorithms
+       5.4.2.  Ordering Candidates
      5.5.  Strict Certification Paths
      5.6.  Recovery
    6.  Trust Anchor Groups
@@ -689,8 +690,8 @@ Table of Contents
    *  If the ClientHello or CertificateRequest contains a trust_anchors
       extension, the authenticating party SHOULD send a certification
       path that matches the requested trust anchor IDs, as described in
-      Section 5.3.  See Section 5.5 for additional requirements in this
-      case.
+      Section 5.3.  See Section 5.4.1 and Section 5.5 for additional
+      requirements in this case.
 
    *  If the ClientHello or CertificateRequest contains both
       trust_anchors and certificate_authorities, certification paths
@@ -706,7 +707,39 @@ Table of Contents
    When the authenticating party is a server, Section 5.6 describes an
    additional requirement for servers that implement this protocol.
 
-5.4.1.  Ordering Candidates
+5.4.1.  Signature Algorithms
+
+   When sending certification paths that match trust anchor IDs, TLS
+   implementations MUST skip the following check from Section 4.5.1.2 of
+   [RFC9846]:
+
+      All certificates provided by the sender MUST be signed by a
+      signature algorithm advertised by the peer, if it is able to
+      provide such a chain (see Section 4.3.3 of [RFC9846]).
+
+   Skipping this check encodes the knowledge that, when the relying
+   party is known to trust the trust anchor, the signature algorithm
+   used by the trust anchor key can already be assumed supported by any
+   relying party that trusts the trust anchor.  It is skipped, rather
+   retained as a redundant check, to avoid a conflict with algorithm
+   agility:
+
+   X.509 and TLS do not represent signature algorithms in the same way.
+   Even when they match, a TLS implementation cannot tell that an
+   unrecognized X.509 AlgorithmIdentifier in the path corresponds to an
+   unrecognized TLS SignatureScheme in the peer's message.  Rejecting
+   unrecognized algorithms prevents applications from quickly
+   transitioning PKIs to new algorithms.  This is particularly of
+   concern when algorithms are found weak.
+
+   Accordingly, if configured with a certification path that has
+   unrecognized certificate signature algorithms or unrecognized
+   intermediate CA keys, authenticating parties MUST support negotiating
+   the path by trust anchor ID.  This does not apply to the leaf
+   certificate's key, which corresponds to the authenticating party's
+   private key.
+
+5.4.2.  Ordering Candidates
 
    When multiple paths are suitable based on the above criteria, the
    authenticating party can only send one path.  This section gives
@@ -1097,7 +1130,7 @@ Table of Contents
    trust_anchor_groups properties for use with this protocol, or other
    properties defined in another document.
 
-   As described in Section 5.4.1, the authenticating party will have
+   As described in Section 5.4.2, the authenticating party will have
    different needs when picking paths based on trust anchor negotiation
    and when picking a fallback path.  An ACME client MAY be configured
    to process an ACME order for either case or both.  These cases differ

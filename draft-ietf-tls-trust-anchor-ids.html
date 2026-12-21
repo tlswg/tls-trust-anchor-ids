@@ -1047,7 +1047,7 @@ svg {
 </tr></thead>
 <tfoot><tr>
 <td class="left">Beck, et al.</td>
-<td class="center">Expires 20 June 2027</td>
+<td class="center">Expires 24 June 2027</td>
 <td class="right">[Page]</td>
 </tr></tfoot>
 </table>
@@ -1060,12 +1060,12 @@ svg {
 <dd class="internet-draft">draft-ietf-tls-trust-anchor-ids-latest</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
-<time datetime="2026-12-17" class="published">17 December 2026</time>
+<time datetime="2026-12-21" class="published">21 December 2026</time>
     </dd>
 <dt class="label-intended-status">Intended Status:</dt>
 <dd class="intended-status">Standards Track</dd>
 <dt class="label-expires">Expires:</dt>
-<dd class="expires"><time datetime="2027-06-20">20 June 2027</time></dd>
+<dd class="expires"><time datetime="2027-06-24">24 June 2027</time></dd>
 <dt class="label-authors">Authors:</dt>
 <dd class="authors">
 <div class="author">
@@ -1126,7 +1126,7 @@ svg {
         time. It is inappropriate to use Internet-Drafts as reference
         material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
 <p id="section-boilerplate.1-4">
-        This Internet-Draft will expire on 20 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+        This Internet-Draft will expire on 24 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="copyright">
@@ -1203,7 +1203,10 @@ svg {
                 <p id="section-toc.1-1.5.2.4.1"><a href="#section-5.4" class="auto internal xref">5.4</a>.  <a href="#name-certificate-selection" class="internal xref">Certificate Selection</a></p>
 <ul class="compact toc ulBare ulEmpty">
 <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.4.2.1">
-                    <p id="section-toc.1-1.5.2.4.2.1.1"><a href="#section-5.4.1" class="auto internal xref">5.4.1</a>.  <a href="#name-ordering-candidates" class="internal xref">Ordering Candidates</a></p>
+                    <p id="section-toc.1-1.5.2.4.2.1.1"><a href="#section-5.4.1" class="auto internal xref">5.4.1</a>.  <a href="#name-signature-algorithms" class="internal xref">Signature Algorithms</a></p>
+</li>
+                  <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.4.2.2">
+                    <p id="section-toc.1-1.5.2.4.2.2.1"><a href="#section-5.4.2" class="auto internal xref">5.4.2</a>.  <a href="#name-ordering-candidates" class="internal xref">Ordering Candidates</a></p>
 </li>
                 </ul>
 </li>
@@ -1824,7 +1827,7 @@ ext-trustAnchorID EXTENSION ::= {
 <p id="section-5.4-1">This document extends TLS certificate selection (<span><a href="https://rfc-editor.org/rfc/rfc9846#section-4.5.1.2" class="relref">Section 4.5.1.2</a> of [<a href="#RFC9846" class="cite xref">RFC9846</a>]</span>) as follows:<a href="#section-5.4-1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-5.4-2.1">
-            <p id="section-5.4-2.1.1">If the ClientHello or CertificateRequest contains a <code>trust_anchors</code> extension, the authenticating party SHOULD send a certification path that matches the requested trust anchor IDs, as described in <a href="#authenticating-party-configuration" class="auto internal xref">Section 5.3</a>. See <a href="#strict-certification-paths" class="auto internal xref">Section 5.5</a> for additional requirements in this case.<a href="#section-5.4-2.1.1" class="pilcrow">¶</a></p>
+            <p id="section-5.4-2.1.1">If the ClientHello or CertificateRequest contains a <code>trust_anchors</code> extension, the authenticating party SHOULD send a certification path that matches the requested trust anchor IDs, as described in <a href="#authenticating-party-configuration" class="auto internal xref">Section 5.3</a>. See <a href="#signature-algorithms" class="auto internal xref">Section 5.4.1</a> and <a href="#strict-certification-paths" class="auto internal xref">Section 5.5</a> for additional requirements in this case.<a href="#section-5.4-2.1.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-5.4-2.2">
             <p id="section-5.4-2.2.1">If the ClientHello or CertificateRequest contains both <code>trust_anchors</code> and <code>certificate_authorities</code>, certification paths that satisfy either extension's criteria MAY be used. This additionally applies to future extensions which play a similar role.<a href="#section-5.4-2.2.1" class="pilcrow">¶</a></p>
@@ -1834,27 +1837,43 @@ ext-trustAnchorID EXTENSION ::= {
 </li>
         </ul>
 <p id="section-5.4-3">When the authenticating party is a server, <a href="#recovery" class="auto internal xref">Section 5.6</a> describes an additional requirement for servers that implement this protocol.<a href="#section-5.4-3" class="pilcrow">¶</a></p>
-<div id="ordering-candidates">
+<div id="signature-algorithms">
 <section id="section-5.4.1">
-          <h4 id="name-ordering-candidates">
-<a href="#section-5.4.1" class="section-number selfRef">5.4.1. </a><a href="#name-ordering-candidates" class="section-name selfRef">Ordering Candidates</a>
+          <h4 id="name-signature-algorithms">
+<a href="#section-5.4.1" class="section-number selfRef">5.4.1. </a><a href="#name-signature-algorithms" class="section-name selfRef">Signature Algorithms</a>
           </h4>
-<p id="section-5.4.1-1">When multiple paths are suitable based on the above criteria, the authenticating party can only send one path. This section gives guidance on disambiguating candidates in both negotiated and fallback cases.<a href="#section-5.4.1-1" class="pilcrow">¶</a></p>
-<p id="section-5.4.1-2">If the authenticating party has multiple candidate paths that each match <code>trust_anchors</code> or <code>certificate_authorities</code>, as well as other selection criteria, the relying party will likely accept any candidate. The authenticating party can then freely set a preference order. For example, it might:<a href="#section-5.4.1-2" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="section-5.4.1-3.1">
-              <p id="section-5.4.1-3.1.1">Prefer paths with post-quantum keys over legacy ones<a href="#section-5.4.1-3.1.1" class="pilcrow">¶</a></p>
-</li>
-            <li class="normal" id="section-5.4.1-3.2">
-              <p id="section-5.4.1-3.2.1">Prefer paths with faster private keys over slower ones<a href="#section-5.4.1-3.2.1" class="pilcrow">¶</a></p>
-</li>
-            <li class="normal" id="section-5.4.1-3.3">
-              <p id="section-5.4.1-3.3.1">Prefer paths with smaller Certificate messages over larger ones<a href="#section-5.4.1-3.3.1" class="pilcrow">¶</a></p>
+<p id="section-5.4.1-1">When sending certification paths that match trust anchor IDs, TLS implementations MUST skip the following check from <span><a href="https://rfc-editor.org/rfc/rfc9846#section-4.5.1.2" class="relref">Section 4.5.1.2</a> of [<a href="#RFC9846" class="cite xref">RFC9846</a>]</span>:<a href="#section-5.4.1-1" class="pilcrow">¶</a></p>
+<ul class="normal ulEmpty">
+<li class="normal ulEmpty" id="section-5.4.1-2.1">
+              <p id="section-5.4.1-2.1.1">All certificates provided by the sender MUST be signed by a signature algorithm advertised by the peer, if it is able to provide such a chain (see <span><a href="https://rfc-editor.org/rfc/rfc9846#section-4.3.3" class="relref">Section 4.3.3</a> of [<a href="#RFC9846" class="cite xref">RFC9846</a>]</span>).<a href="#section-5.4.1-2.1.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
-<p id="section-5.4.1-4">In contrast, an authenticating party sends fallback certificates to support relying parties that do not implement any form of trust anchor negotiation. In this case, it cannot necessarily assume the relying party will accept all otherwise matching paths. The authenticating party is instead limited to picking a path from some sufficiently ubiquitous trust anchor to maximize connection success with its supported relying parties.<a href="#section-5.4.1-4" class="pilcrow">¶</a></p>
-<p id="section-5.4.1-5">As discussed in <a href="#introduction" class="auto internal xref">Section 1</a>, finding ubiquitous trust anchors can be challenging as PKIs evolve. However, only legacy relying parties need to be considered in this ubiquity determination. Updated relying parties may continue to evolve without restricting fallback certificate selection.<a href="#section-5.4.1-5" class="pilcrow">¶</a></p>
-<p id="section-5.4.1-6">To account for the different ordering criteria, authenticating parties are RECOMMENDED to configure negotiated and fallback certificates separately. Due to the limited per-connection selection criteria for fallback certificates, authenticating parties MAY select fallback certificates configuration time by, for example, only configuring a single fallback certificate per key type.<a href="#section-5.4.1-6" class="pilcrow">¶</a></p>
+<p id="section-5.4.1-3">Skipping this check encodes the knowledge that, when the relying party is known to trust the trust anchor, the signature algorithm used by the trust anchor key can already be assumed supported by any relying party that trusts the trust anchor. It is skipped, rather retained as a redundant check, to avoid a conflict with algorithm agility:<a href="#section-5.4.1-3" class="pilcrow">¶</a></p>
+<p id="section-5.4.1-4">X.509 and TLS do not represent signature algorithms in the same way. Even when they match, a TLS implementation cannot tell that an unrecognized X.509 AlgorithmIdentifier in the path corresponds to an unrecognized TLS SignatureScheme in the peer's message. Rejecting unrecognized algorithms prevents applications from quickly transitioning PKIs to new algorithms. This is particularly of concern when algorithms are found weak.<a href="#section-5.4.1-4" class="pilcrow">¶</a></p>
+<p id="section-5.4.1-5">Accordingly, if configured with a certification path that has unrecognized certificate signature algorithms or unrecognized intermediate CA keys, authenticating parties MUST support negotiating the path by trust anchor ID. This does not apply to the leaf certificate's key, which corresponds to the authenticating party's private key.<a href="#section-5.4.1-5" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="ordering-candidates">
+<section id="section-5.4.2">
+          <h4 id="name-ordering-candidates">
+<a href="#section-5.4.2" class="section-number selfRef">5.4.2. </a><a href="#name-ordering-candidates" class="section-name selfRef">Ordering Candidates</a>
+          </h4>
+<p id="section-5.4.2-1">When multiple paths are suitable based on the above criteria, the authenticating party can only send one path. This section gives guidance on disambiguating candidates in both negotiated and fallback cases.<a href="#section-5.4.2-1" class="pilcrow">¶</a></p>
+<p id="section-5.4.2-2">If the authenticating party has multiple candidate paths that each match <code>trust_anchors</code> or <code>certificate_authorities</code>, as well as other selection criteria, the relying party will likely accept any candidate. The authenticating party can then freely set a preference order. For example, it might:<a href="#section-5.4.2-2" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-5.4.2-3.1">
+              <p id="section-5.4.2-3.1.1">Prefer paths with post-quantum keys over legacy ones<a href="#section-5.4.2-3.1.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="section-5.4.2-3.2">
+              <p id="section-5.4.2-3.2.1">Prefer paths with faster private keys over slower ones<a href="#section-5.4.2-3.2.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="section-5.4.2-3.3">
+              <p id="section-5.4.2-3.3.1">Prefer paths with smaller Certificate messages over larger ones<a href="#section-5.4.2-3.3.1" class="pilcrow">¶</a></p>
+</li>
+          </ul>
+<p id="section-5.4.2-4">In contrast, an authenticating party sends fallback certificates to support relying parties that do not implement any form of trust anchor negotiation. In this case, it cannot necessarily assume the relying party will accept all otherwise matching paths. The authenticating party is instead limited to picking a path from some sufficiently ubiquitous trust anchor to maximize connection success with its supported relying parties.<a href="#section-5.4.2-4" class="pilcrow">¶</a></p>
+<p id="section-5.4.2-5">As discussed in <a href="#introduction" class="auto internal xref">Section 1</a>, finding ubiquitous trust anchors can be challenging as PKIs evolve. However, only legacy relying parties need to be considered in this ubiquity determination. Updated relying parties may continue to evolve without restricting fallback certificate selection.<a href="#section-5.4.2-5" class="pilcrow">¶</a></p>
+<p id="section-5.4.2-6">To account for the different ordering criteria, authenticating parties are RECOMMENDED to configure negotiated and fallback certificates separately. Due to the limited per-connection selection criteria for fallback certificates, authenticating parties MAY select fallback certificates configuration time by, for example, only configuring a single fallback certificate per key type.<a href="#section-5.4.2-6" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -2100,7 +2119,7 @@ ITN+1R6WAiEA2AfGBy3Hz8oYY5wPldIndrXjntCzzSEduB6pEvYQZWo=
 <a href="#section-7.4" class="section-number selfRef">7.4. </a><a href="#name-acme-extension" class="section-name selfRef">ACME Extension</a>
         </h3>
 <p id="section-7.4-1">The format defined in <a href="#pem-representation" class="auto internal xref">Section 7.3</a> can be used with ACME's alternate format mechanism (see <span><a href="https://rfc-editor.org/rfc/rfc8555#section-7.4.2" class="relref">Section 7.4.2</a> of [<a href="#RFC8555" class="cite xref">RFC8555</a>]</span>) as follows. When downloading certificates, a supporting client SHOULD include "application/pem-certificate-chain-with-properties" in its HTTP Accept header (<span><a href="https://rfc-editor.org/rfc/rfc9110#section-12.5.1" class="relref">Section 12.5.1</a> of [<a href="#RFC9110" class="cite xref">RFC9110</a>]</span>). When a supporting server sees such a header, it MAY then respond with that format to include a CertificatePropertyList with the certification path. This CertificatePropertyList MAY include <code>trust_anchor_id</code> and <code>trust_anchor_groups</code> properties for use with this protocol, or other properties defined in another document.<a href="#section-7.4-1" class="pilcrow">¶</a></p>
-<p id="section-7.4-2">As described in <a href="#ordering-candidates" class="auto internal xref">Section 5.4.1</a>, the authenticating party will have different needs when picking paths based on trust anchor negotiation and when picking a fallback path. An ACME client MAY be configured to process an ACME order for either case or both. These cases differ when the ACME server provides multiple paths in a single order, e.g. as alternate resources described in <span><a href="https://rfc-editor.org/rfc/rfc8555#section-7.4.2" class="relref">Section 7.4.2</a> of [<a href="#RFC8555" class="cite xref">RFC8555</a>]</span>:<a href="#section-7.4-2" class="pilcrow">¶</a></p>
+<p id="section-7.4-2">As described in <a href="#ordering-candidates" class="auto internal xref">Section 5.4.2</a>, the authenticating party will have different needs when picking paths based on trust anchor negotiation and when picking a fallback path. An ACME client MAY be configured to process an ACME order for either case or both. These cases differ when the ACME server provides multiple paths in a single order, e.g. as alternate resources described in <span><a href="https://rfc-editor.org/rfc/rfc8555#section-7.4.2" class="relref">Section 7.4.2</a> of [<a href="#RFC8555" class="cite xref">RFC8555</a>]</span>:<a href="#section-7.4-2" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-7.4-3.1">
             <p id="section-7.4-3.1.1">When processing an order for trust anchor negotiation, the ACME client collects all paths from the order. It configures each in the authenticating party as a negotiated path. The authenticating party will then select between them for each connection. In this case, the heuristics described in <span><a href="https://rfc-editor.org/rfc/rfc8555#section-7.4.2" class="relref">Section 7.4.2</a> of [<a href="#RFC8555" class="cite xref">RFC8555</a>]</span> are unnecessary.<a href="#section-7.4-3.1.1" class="pilcrow">¶</a></p>
