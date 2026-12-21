@@ -398,9 +398,11 @@ When sending certification paths that match trust anchor IDs, TLS implementation
 
 > All certificates provided by the sender MUST be signed by a signature algorithm advertised by the peer, if it is able to provide such a chain (see {{Section 4.3.3 of !RFC9846}}).
 
-This check compares X.509 AlgorithmIdentifiers to TLS SignatureScheme codepoints. A TLS implementation that performs this check cannot map unrecognized AlgorithmIdentifiers. Rejecting unrecognized AlgorithmIdentifiers prevents applications from quickly transitioning PKIs to new algorithms. This is particularly of concern when algorithms are found weak.
+Skipping this check encodes the knowledge that, when the relying party is known to trust the trust anchor, the signature algorithm used by the trust anchor key can already be assumed supported by any relying party that trusts the trust anchor. It is skipped, rather retained as a redundant check, to avoid a conflict with algorithm agility:
 
-Skipping this check encodes the knowledge that, when the relying party is known to trust the trust anchor, the signature algorithm used by the trust anchor key can already be assumed supported by any relying party that trusts the trust anchor.
+X.509 and TLS do not represent signature algorithms in the same way. Even when they match, a TLS implementation cannot tell that an unrecognized X.509 AlgorithmIdentifier in the path corresponds to an unrecognized TLS SignatureScheme in the peer's message. Rejecting unrecognized algorithms prevents applications from quickly transitioning PKIs to new algorithms. This is particularly of concern when algorithms are found weak.
+
+Accordingly, if configured with a certification path that has unrecognized certificate signature algorithms or unrecognized intermediate CA keys, authenticating parties MUST support negotiating the path by trust anchor ID. This does not apply to the leaf certificate's key, which corresponds to the authenticating party's private key.
 
 ### Ordering Candidates
 
