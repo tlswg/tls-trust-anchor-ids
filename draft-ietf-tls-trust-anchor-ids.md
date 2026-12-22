@@ -459,6 +459,8 @@ When receiving a ClientHello with `trust_anchors`, the server collects all candi
 * Have a trust anchor ID, and
 * Satisfy the conditions in {{Section 4.5.1.2 of !RFC9846}}, with the exception of `certificate_authorities`, and any future extensions that play a similar role
 
+When constructing this collection, the server MUST skip the certificate signature algorithm check quoted in {{signature-algorithms}}.
+
 If this collection is non-empty, the server MUST send a `trust_anchors` extension in EncryptedExtensions, containing the corresponding trust anchor IDs in preference order.
 
 If a client requests extra trust anchors or omits trusted ones, it SHOULD implement the following recovery mechanism:
