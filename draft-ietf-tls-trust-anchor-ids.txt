@@ -5,12 +5,12 @@
 Transport Layer Security                                         B. Beck
 Internet-Draft                                                   OpenSSL
 Intended status: Standards Track                             D. Benjamin
-Expires: 24 June 2027                                         Google LLC
+Expires: 25 June 2027                                         Google LLC
                                                               D. O'Brien
                                                                         
                                                               K. Nekritz
                                                                     Meta
-                                                        21 December 2026
+                                                        22 December 2026
 
 
                       TLS Trust Anchor Identifiers
@@ -56,7 +56,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 24 June 2027.
+   This Internet-Draft will expire on 25 June 2027.
 
 Copyright Notice
 
@@ -1631,8 +1631,9 @@ Table of Contents
    If the authenticating party has provisioned certification paths with
    incorrect trust anchor IDs, it may negotiate inaccurately and send an
    untrusted path to the relying party when another candidate would have
-   been trusted.  This will not result in the untrusted path becoming
-   trusted, but the connection will fail.
+   been trusted.  Incorrect selection metadata does not make an
+   untrusted path trusted.  It can prevent authentication and may cause
+   the connection to fail.
 
 11.2.  Trust Anchor Negotiation
 
