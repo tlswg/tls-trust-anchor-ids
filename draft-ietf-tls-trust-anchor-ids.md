@@ -863,7 +863,7 @@ The above does not apply if the authenticating party is a client. This protocol 
 
 ## Incorrect Selection Metadata
 
-If the authenticating party has provisioned certification paths with incorrect trust anchor IDs, it may negotiate inaccurately and send an untrusted path to the relying party when another candidate would have been trusted. This will not result in the untrusted path becoming trusted, but the connection will fail.
+If the authenticating party has provisioned certification paths with incorrect trust anchor IDs, it may negotiate inaccurately and send an untrusted path to the relying party when another candidate would have been trusted. Incorrect selection metadata does not make an untrusted path trusted. It can prevent authentication and may cause the connection to fail.
 
 ## Trust Anchor Negotiation
 
