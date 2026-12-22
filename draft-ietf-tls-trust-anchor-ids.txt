@@ -816,6 +816,9 @@ Table of Contents
       exception of certificate_authorities, and any future extensions
       that play a similar role
 
+   When constructing this collection, the server MUST skip the
+   certificate signature algorithm check quoted in Section 5.4.1.
+
    If this collection is non-empty, the server MUST send a trust_anchors
    extension in EncryptedExtensions, containing the corresponding trust
    anchor IDs in preference order.
