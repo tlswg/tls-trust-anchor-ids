@@ -426,6 +426,12 @@ X.509 and TLS do not represent signature algorithms in the same way. Even when t
 
 Accordingly, if configured with a certification path that has unrecognized certificate signature algorithms or unrecognized intermediate CA keys, authenticating parties MUST support negotiating the path by trust anchor ID. This does not apply to the leaf certificate's key, which corresponds to the authenticating party's private key.
 
+### Path Validity Periods
+
+When sending paths that match trust anchor IDs, TLS implementations MUST check that all certificates in the path are within validity periods (has become valid, but not expired). Note that it is not sufficient to check this when loading the path.
+
+Doing this check encodes the knowledge that authenticating parties can not assume authentication paths are deconfigured before the path expires.
+
 ### Ordering Candidates
 
 When multiple paths are suitable based on the above criteria, the authenticating party can only send one path. This section gives guidance on disambiguating candidates in both negotiated and fallback cases.
@@ -459,7 +465,7 @@ When receiving a ClientHello with `trust_anchors`, the server collects all candi
 * Have a trust anchor ID, and
 * Satisfy the conditions in {{Section 4.5.1.2 of !RFC9846}}, with the exception of `certificate_authorities`, and any future extensions that play a similar role
 
-When constructing this collection, the server MUST skip the certificate signature algorithm check quoted in {{signature-algorithms}}.
+When constructing this collection, the server MUST skip the certificate signature algorithm check quoted in {{signature-algorithms}}, and MUST perform the check specified in {{path-validity-periods}}.
 
 If this collection is non-empty, the server MUST send a `trust_anchors` extension in EncryptedExtensions, containing the corresponding trust anchor IDs in preference order.
 
