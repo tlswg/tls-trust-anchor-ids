@@ -2149,9 +2149,9 @@ B.1.  Invalid IDs or Patterns
 
 Acknowledgements
 
-   The authors thank Aaron Gable, Egor Gudzenko, Nick Harper, Ilari
-   Liusvaara, Shivan Kaul Sahib, and Emily Stark for valuable
-   discussions, reviewing the document, and providing feedback.
+   The authors thank Steven Collison, Aaron Gable, Egor Gudzenko, Nick
+   Harper, Ilari Liusvaara, Shivan Kaul Sahib, and Emily Stark for
+   valuable discussions, reviewing the document, and providing feedback.
 
 Authors' Addresses
 
