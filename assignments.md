@@ -14,7 +14,7 @@ To facilitate early experiments with Trust Anchor Identifiers, the following tab
 
 
 ## List of assigned IDs
-| Trust Anchor ID | Subject                                                 | crt.sh CA ID link            |
+| Trust Anchor ID | Subject                                                 | CA certificate URL           |
 |-----------------|---------------------------------------------------------|------------------------------|
 | 11129.9.1       | CN=GTS Root R1,O=Google Trust Services LLC,C=US         | https://crt.sh/?caid=48269   |
 | 11129.9.2       | CN=GTS Root R2,O=Google Trust Services LLC,C=US         | https://crt.sh/?caid=48271   |
@@ -31,6 +31,15 @@ To facilitate early experiments with Trust Anchor Identifiers, the following tab
 | 11129.9.13      | CN=WE4,O=Google Trust Services,C=US                     | https://crt.sh/?caid=286240  |
 | 11129.9.14      | CN=WE5,O=Google Trust Services,C=US                     | https://crt.sh/?caid=286241  |
 | 11129.9.15      | CN=AE1,O=Google Trust Services,C=US                     | https://crt.sh/?caid=286234  |
+| 11129.9.22      | CN=WR6,O=Google Trust Services,C=US                     | [https://crt.sh/?sha256=2b532d3...](https://crt.sh/?sha256=2b532d353d89c07119a2bf2284b61f81e0e9200b7bc1d6310519b3a9f8f5516a)<br>http://i.pki.goog/wr6.crt |
+| 11129.9.23      | CN=WR7,O=Google Trust Services,C=US                     | [https://crt.sh/?sha256=53e9513...](https://crt.sh/?sha256=53e9513535120d16c45e702e43bea8b8b83d3842748410ed7a136e3f9bf94259)<br>http://i.pki.goog/wr7.crt |
+| 11129.9.24      | CN=WR8,O=Google Trust Services,C=US                     | [https://crt.sh/?sha256=b2f0dbb...](https://crt.sh/?sha256=b2f0dbb09832661c4c1bdfb09f69c674970bb79b7d4ba9d988335800ad4c49f1)<br>http://i.pki.goog/wr8.crt |
+| 11129.9.25      | CN=WR9,O=Google Trust Services,C=US                     | [https://crt.sh/?sha256=757ff67...](https://crt.sh/?sha256=757ff67f85273017c661f73ed3274d1891f531812d1d1494ec1602c653591f32)<br>http://i.pki.goog/wr9.crt |
+| 11129.9.26      | CN=WE6,O=Google Trust Services,C=US                     | [https://crt.sh/?sha256=9249894...](https://crt.sh/?sha256=924989440a69300e66252eaae1accc72fb2cbafff316077f2afb784c5a41c524)<br>http://i.pki.goog/we6.crt |
+| 11129.9.27      | CN=WE7,O=Google Trust Services,C=US                     | [https://crt.sh/?sha256=7072cfd...](https://crt.sh/?sha256=7072cfd8cccdca93b11df849229887387b240440675d0f600c588feca1e2c440)<br>http://i.pki.goog/we7.crt |
+| 11129.9.28      | CN=WE8,O=Google Trust Services,C=US                     | [https://crt.sh/?sha256=6f068f7...](https://crt.sh/?sha256=6f068f755730e31a03e295f0ea216e4c1fae7901129bf80fd73ff761894919b6)<br>http://i.pki.goog/we8.crt |
+| 11129.9.29      | CN=WE9,O=Google Trust Services,C=US                     | [https://crt.sh/?sha256=9ae6e10...](https://crt.sh/?sha256=9ae6e10624cccb46385cbe66ba92a1b40f75f77141b8cac7374af7c3f1bb37e1)<br>http://i.pki.goog/we9.crt |
+| 11129.9.30      | CN=WE10,O=Google Trust Services,C=US                    | [https://crt.sh/?sha256=4ca16f8...](https://crt.sh/?sha256=4ca16f8b8f8562bab69124fe9b1d3ce05dc93b65dc384d146251ea244e08c9d1)<br>http://i.pki.goog/we10.crt |
 | 44947.2.1       | CN=ISRG Root X1,O=Internet Security Research Group,C=US | https://crt.sh/?caid=7394    |
 | 44947.2.2       | CN=Let's Encrypt Authority X1,O=Let's Encrypt,C=US      | https://crt.sh/?caid=7395    |
 | 44947.2.3       | CN=Let's Encrypt Authority X2,O=Let's Encrypt,C=US      | https://crt.sh/?caid=9745    |
